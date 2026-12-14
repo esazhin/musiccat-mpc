@@ -28,6 +28,14 @@ The MPC screen is `skins/`, made by `python3 tools/make_skin.py [--preview <dir>
 The picture in the MPC's plugin browser is `assets/browser_images/soundsmode.png` (270 x 110; the build copies
 `assets/` into `Plugin Skins/`). It is made from the MusicCat logo by `python3 tools/make_browser_image.py <logo.png>`.
 
+Install on an MPC from the packaged zip, never from the project folder (`add .` installs every folder under
+`build/`, including stale builds from before a rename, and they share the plugin ID):
+
+```sh
+python3 external/mpc-sdk/tools/package.py .
+python3 external/mpc-sdk/tools/mpc_remote.py <mpc-ip> update dist/catalog-sync-<version>-mpc.zip --drive 1 --yes
+```
+
 Release rule: never package a build that has not passed both `tests/run.sh` and `tests/stability.sh`.
 
 Licence: MIT. Third-party code: `NOTICE.md`.
