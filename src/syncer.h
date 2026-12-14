@@ -57,6 +57,14 @@ class Store {
   std::string dir_;
 };
 
+// Where the sign-in and the sync record live: a hidden folder on the drive that holds "VST2 Plugins", outside the
+// plugin's own folder, because installing an update replaces that folder (and would sign the member out and send
+// everything again). "/nvme/VST2 Plugins/MusicCat - VST - Catalog Sync" -> "/nvme/.musiccat-catalog-sync". The scan
+// skips hidden folders, so it is never mistaken for projects.
+std::string state_dir_for(const std::string& plugin_folder);
+// Move an older install's sign-in and sync record to `to`, when `to` has no sign-in yet. True if it did.
+bool adopt_state(const std::string& from, const std::string& to);
+
 struct SyncReport {
   int found = 0, uploaded = 0, unchanged = 0, failed = 0, rejected = 0;
   bool signed_out = false;     // the server no longer accepts the sign-in

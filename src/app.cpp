@@ -49,7 +49,8 @@ static std::string lan_address() {   // the device's IPv4 address on the local n
 App::App() {
   server_ = env_or("MUSICCAT_SERVER", "https://musiccat.studio");
   while (!server_.empty() && server_.back() == '/') server_.pop_back();
-  state_dir_ = env_or("MUSICCAT_MPC_STATE", mpc::pluginFolder() + "/state");
+  state_dir_ = env_or("MUSICCAT_MPC_STATE", state_dir_for(mpc::pluginFolder()));
+  if (!getenv("MUSICCAT_MPC_STATE")) adopt_state(mpc::pluginFolder() + "/state", state_dir_);   // 0.1.0 kept it there
   base_port_ = port_ = atoi(env_or("MUSICCAT_MPC_PORT", "8095").c_str());
   signed_in_ = !Store(state_dir_).refresh_token().empty();
   status_ = signed_in_ ? "Signed in" : "Not signed in";

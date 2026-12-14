@@ -206,8 +206,30 @@ static void test_syncer() {
   EQ(json_field(j, "analysis_version"), std::string("6"));
 }
 
+static void test_state_location() {
+  EQ(state_dir_for("/nvme/VST2 Plugins/MusicCat - VST - Catalog Sync"), std::string("/nvme/.musiccat-catalog-sync"));
+  EQ(state_dir_for("/media/MPC card/VST2 Plugins/X"), std::string("/media/MPC card/.musiccat-catalog-sync"));
+  EQ(state_dir_for(""), std::string("state"));
+  CHECK(is_skipped_dir(".musiccat-catalog-sync"));   // never scanned as projects
+
+  // an update keeps the member signed in and the record of what is already up
+  const std::string root = temp_dir(), from = root + "/old", to = root + "/new";
+  CHECK(!adopt_state(from, to));                            // nothing to adopt
+  Store old_store(from);
+  CHECK(old_store.save_refresh_token("tok-1"));
+  CHECK(old_store.save_synced({{"/m/a.xpj", SyncedRec{10, 20, false}}}));
+  CHECK(adopt_state(from, to));
+  Store new_store(to);
+  EQ(new_store.refresh_token(), std::string("tok-1"));
+  EQ(new_store.load_synced().size(), (size_t)1);
+  CHECK(old_store.save_refresh_token("tok-old"));
+  CHECK(!adopt_state(from, to));                            // never overwrites a sign-in already there
+  EQ(new_store.refresh_token(), std::string("tok-1"));
+}
+
 int main() {
   test_planner();
+  test_state_location();
   test_util();
   test_syncer();
   printf("%d passed, %d failed\n", g_pass, g_fail);

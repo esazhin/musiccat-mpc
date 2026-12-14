@@ -147,6 +147,24 @@ HttpResult Syncer::call(const std::function<HttpResult(const std::string&)>& fn)
   return r;
 }
 
+std::string state_dir_for(const std::string& plugin_folder) {
+  const size_t a = plugin_folder.rfind('/');
+  if (a == std::string::npos || a == 0) return plugin_folder.empty() ? "state" : plugin_folder + "/state";
+  const std::string plugins = plugin_folder.substr(0, a);          // .../VST2 Plugins
+  const size_t b = plugins.rfind('/');
+  if (b == std::string::npos) return plugin_folder + "/state";
+  return plugins.substr(0, b) + "/.musiccat-catalog-sync";          // the drive (b == 0: the root)
+}
+
+bool adopt_state(const std::string& from, const std::string& to) {
+  const Store old_store(from), new_store(to);
+  if (from == to || !new_store.refresh_token().empty()) return false;
+  const std::string token = old_store.refresh_token();
+  if (token.empty()) return false;
+  if (!new_store.save_synced(old_store.load_synced()) || !new_store.save_refresh_token(token)) return false;
+  return true;
+}
+
 SyncReport Syncer::sync(const std::vector<Project>& projects, const std::atomic<bool>* cancel) {
   SyncReport rep;
   rep.found = (int)projects.size();

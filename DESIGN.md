@@ -21,7 +21,7 @@ it takes no computer? Counter: projects with `fingerprint_cache_key LIKE 'mpc-pl
 3. It goes to `https://musiccat.studio/auth/google/login?client=mpc&redirect=http://192.168.1.20:8095/callback`.
 4. After Google, the server shows "Continue to the MusicCat plugin on 192.168.1.20?" (a LAN address is never
    redirected to silently), then 302s to `/callback?exchange_code=...`.
-5. The plugin POSTs the code to `/auth/desktop-exchange` and keeps the refresh token in `<plugin>/state/auth.json`
+5. The plugin POSTs the code to `/auth/desktop-exchange` and keeps the refresh token in `<drive>/.musiccat-catalog-sync/auth` (outside the plugin folder, so an update keeps the sign-in and the record of what is already up; an install that still has `<plugin>/state` is moved there on load)
    (mode 600; SIGN OUT deletes it). Access tokens are refreshed with `POST /auth/refresh` (Bearer refresh token).
    Both POSTs carry `X-Requested-With: XMLHttpRequest`.
 
