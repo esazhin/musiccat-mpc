@@ -1,0 +1,3 @@
+[submodule "external/mpc-sdk"]
+	path = external/mpc-sdk
+	url = https://github.com/inmusic-software/mpc-plugin-builder-sdk.git

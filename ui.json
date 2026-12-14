@@ -1,0 +1,31 @@
+{
+  "kit": "violet",
+  "pages": [
+    {
+      "name": "MUSICCAT",
+      "controls": [
+        {
+          "param": "MusicCat",
+          "widget": "slider"
+        },
+        {
+          "param": "Sign In",
+          "widget": "switch"
+        },
+        {
+          "param": "Sync",
+          "widget": "switch"
+        },
+        {
+          "param": "Sign Out",
+          "widget": "switch"
+        }
+      ]
+    }
+  ],
+  "style": {
+    "background": "ff0d0d0f",
+    "text": "ffe8e8f0",
+    "muted": "ff8a8a99"
+  }
+}
