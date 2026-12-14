@@ -18,6 +18,7 @@ Server side (sign-in redirect, sync API) lives in the MusicCatalogue repo.
 git submodule update --init
 python3 external/mpc-sdk/tools/build.py .     # ARM32 + ARM64 for the MPC, native build + host simulator
 sh tests/run.sh                               # hermetic tests (planner, JSON, sync logic vs a fake API)
+sh tests/stability.sh                         # 100 load+close cycles in the host simulator; any crash fails
 ```
 
 `tests/live_sync.cpp` runs the real plugin core (worker, web page, libcurl) against a running MusicCat server and a
@@ -25,5 +26,7 @@ folder of real MPC projects; the instructions are at the top of the file. See `D
 
 The picture in the MPC's plugin browser is `assets/browser_images/soundsmode.png` (270 x 110; the build copies
 `assets/` into `Plugin Skins/`). It is made from the MusicCat logo by `python3 tools/make_browser_image.py <logo.png>`.
+
+Release rule: never package a build that has not passed both `tests/run.sh` and `tests/stability.sh`.
 
 Licence: MIT. Third-party code: `NOTICE.md`.
