@@ -53,7 +53,7 @@ Same recipe as the browser import (`static/js/folder-import.js`), MPC only:
 Taps within 300 ms of the previous one on the same control are the same tap (MPC can deliver one tap twice).
 No Q-Link drives any control: a nudged knob must never sync or sign out.
 Status lines stay within 31 characters (the host's display buffer): `Not signed in`, `Open 192.168.1.20:8095`,
-`Signing in...`, `Signed in`, `Looking for projects...`, `Syncing 3 of 40`, `Synced 40 projects`, `Synced 38, 2 failed`,
+`Signing in...`, `Signed in`, `Looking for projects...`, `Syncing 3 of 40`, `Synced 40 projects`, `Synced 38, 2 failed` (retried next time), `Synced 38, 2 skipped` (refused by the server, left until the file changes),
 `No projects found`, `Tap again to sign out`, `Signed out`, `Sign-in expired`, `Needs libcurl`, `No connection`,
 `Running on another track`.
 

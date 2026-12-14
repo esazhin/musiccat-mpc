@@ -15,7 +15,10 @@ static const std::set<std::string> kMixdownDirs = {"mixdown", "mixdowns", "mix",
                                                    "audio bounce"};
 static const std::set<std::string> kSkipDirs = {"__pycache__", "node_modules", "auto-backups", "auto saves",
                                                 "auto save", "backup", "backups", "versions", "edits", "freeze",
-                                                "images", "trash"};
+                                                "images", "trash",
+                                                // MPC: installed expansion packs (Akai / third-party demo songs), not
+                                                // the member's work
+                                                "expansions"};
 
 static std::string ext_of(const std::string& name) {
   size_t i = name.rfind('.');

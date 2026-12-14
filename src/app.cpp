@@ -315,8 +315,10 @@ void App::work() {
     const int total = rep.uploaded + rep.unchanged;
     std::string s = rep.found == 0 ? "No projects found"
                     : "Synced " + std::to_string(total) + (total == 1 ? " project" : " projects");
-    if (rep.failed + rep.rejected)   // "Synced 55, 2 failed": the word "projects" makes it too long for the screen
-      s = "Synced " + std::to_string(total) + ", " + std::to_string(rep.failed + rep.rejected) + " failed";
+    // "failed" will be tried again at the next sync; "skipped" the server refused for good (format, size) and is
+    // left alone until the file changes. Short forms: the word "projects" makes these too long for the screen.
+    if (rep.failed) s = "Synced " + std::to_string(total) + ", " + std::to_string(rep.failed) + " failed";
+    else if (rep.rejected) s = "Synced " + std::to_string(total) + ", " + std::to_string(rep.rejected) + " skipped";
     set_status(s);
   }
 }

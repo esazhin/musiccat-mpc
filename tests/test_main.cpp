@@ -46,6 +46,7 @@ static void test_planner() {
     F("/media/SD/Backups/Old.xpj", 500),                            // backup folder skipped
     F("/media/SD/.Trash/Gone.xpj", 500),                            // hidden skipped
     F("/media/SD/Beats/Song_[ProjectData]/Nested.xpj", 500),        // inside a data folder: not a project
+    F("/media/SD/Expansions/Rawcutz/RAWCUTZ Demo Project.xpj", 500), // an expansion's demo song: not the member's
   };
   std::vector<Project> ps = plan_projects(files);
   EQ(ps.size(), (size_t)5);   // Song, Jam 1, Idea, A, B
@@ -57,7 +58,8 @@ static void test_planner() {
   CHECK(idea && idea->has_mixdown && idea->mixdown.path == "/media/SD/Solo/bounce/whatever.wav");
   const Project* a = find(ps, "A");
   CHECK(a && !a->has_mixdown);
-  CHECK(!find(ps, "Old") && !find(ps, "Gone") && !find(ps, "Nested"));
+  CHECK(!find(ps, "Old") && !find(ps, "Gone") && !find(ps, "Nested") && !find(ps, "RAWCUTZ Demo Project"));
+  CHECK(is_skipped_dir("Expansions") && is_skipped_dir("EXPANSIONS") && !is_skipped_dir("Expansion ideas"));
   // newest first
   EQ(ps.front().name, std::string("A"));   // A and B are newest (same time): the path breaks the tie
   EQ(ps.back().name, std::string("Song"));
