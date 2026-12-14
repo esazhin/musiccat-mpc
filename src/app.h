@@ -29,6 +29,9 @@ class App {
   void request_sign_out() { requests_.fetch_or(SIGN_OUT); }  // first tap arms, a second within 6 s signs out
   std::string status() const;                                // not from the audio thread (takes a lock)
   bool signed_in() const { return signed_in_.load(); }
+  // what the screen shows (the skin switches its buttons on it); safe from the audio thread
+  enum Mode { SIGNED_OUT = 0, WAITING_FOR_PHONE = 1, SIGNED_IN = 2 };
+  int mode() const { return signed_in_ ? SIGNED_IN : serving_ ? WAITING_FOR_PHONE : SIGNED_OUT; }
   std::atomic<bool> changed{false};
 
   // the web page's handling, exposed for tests: returns the HTTP response (status line, headers, body)

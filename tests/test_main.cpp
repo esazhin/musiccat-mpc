@@ -148,7 +148,7 @@ static void test_syncer() {
   SyncReport r = s.sync(ps, nullptr);
   EQ(r.found, 2); EQ(r.uploaded, 2); EQ(r.failed, 0);
   EQ(api.count("sync "), 2); EQ(api.count("upload "), 3);
-  CHECK(!statuses.empty() && statuses.back() == "Syncing 2/2");
+  CHECK(!statuses.empty() && statuses.back() == "Syncing 2 of 2");
 
   // second pass: nothing new
   api.calls.clear();

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Web server loop and LAN address lookup adapted from mpc-vst-liminal-amp engine/tone3000.cpp (MIT)
 #include "app.h"
+#include "page_logo.h"
 #include "drives.h"
 #include "http.h"
 #include "mpc_resources.h"
@@ -51,7 +52,7 @@ App::App() {
   state_dir_ = env_or("MUSICCAT_MPC_STATE", mpc::pluginFolder() + "/state");
   base_port_ = port_ = atoi(env_or("MUSICCAT_MPC_PORT", "8095").c_str());
   signed_in_ = !Store(state_dir_).refresh_token().empty();
-  status_ = signed_in_ ? "Signed in" : "Tap SIGN IN";
+  status_ = signed_in_ ? "Signed in" : "Not signed in";
   if (signed_in_) jobs_ |= SYNC;   // sync on load
   worker_ = std::thread(&App::work, this);
 }
@@ -171,14 +172,26 @@ static std::string html_escape(const std::string& s) {
   }
   return o;
 }
+// MusicCat's web look (theme.css: --nebula, glass card, .act-btn commit), so the phone page is plainly MusicCat
 static std::string page(const std::string& body) {
-  return "<!doctype html><html><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
-         "<title>MusicCat Sync</title><style>body{font-family:system-ui,sans-serif;background:#0d0d0f;color:#e8e8f0;"
-         "margin:0;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}"
-         "main{max-width:26rem;padding:2rem}h1{font-size:1.4rem}p{color:#b8b8c8;line-height:1.5}"
-         "a.btn{display:inline-block;margin-top:1rem;padding:.9rem 1.6rem;border-radius:.6rem;background:#7c5cff;"
-         "color:#fff;text-decoration:none;font-weight:600}</style></head><body><main><h1>MusicCat Sync</h1>" +
-         body + "</main></body></html>";
+  return std::string(
+             "<!doctype html><html><head><meta charset=utf-8>"
+             "<meta name=viewport content='width=device-width,initial-scale=1'><title>MusicCat Catalog Sync</title><style>"
+             "body{font-family:'Segoe UI',system-ui,sans-serif;color:#e8e8f0;margin:0;min-height:100vh;display:flex;"
+             "align-items:center;justify-content:center;text-align:center;background:"
+             "radial-gradient(ellipse 70% 50% at 20% 10%,rgba(124,92,252,.18),transparent 60%),"
+             "radial-gradient(ellipse 60% 50% at 80% 15%,rgba(252,92,125,.10),transparent 55%),"
+             "radial-gradient(ellipse 80% 40% at 50% 100%,rgba(92,248,200,.07),transparent 65%),#0d0d0f}"
+             "main{max-width:24rem;margin:1.5rem;padding:2rem 1.6rem;background:rgba(20,20,24,.72);"
+             "border:1px solid rgba(255,255,255,.08);border-radius:16px;box-shadow:0 4px 24px rgba(0,0,0,.4)}"
+             "img{height:96px}.eyebrow{font-size:11px;font-weight:700;letter-spacing:1px;color:#8888a8;margin:.4rem 0 0}"
+             "h1{font-size:1.45rem;margin:.6rem 0}p{color:#b8b8c8;line-height:1.55;font-size:.97rem}"
+             ".small{font-size:.85rem;color:#8888a8}a{color:#b9a7ff}"
+             "a.btn{display:block;margin:1.3rem 0 .4rem;padding:.95rem 1.2rem;border-radius:8px;"
+             "border:1px solid rgba(142,200,255,.55);background:rgba(142,200,255,.14);color:#8ec8ff;"
+             "box-shadow:0 0 12px rgba(142,200,255,.45);text-decoration:none;font-size:1.05rem;font-weight:600}"
+             "</style></head><body><main><img alt='' src='data:image/png;base64,") +
+         kPageLogoPng + "'><div class=eyebrow>CATALOG SYNC FOR MPC</div>" + body + "</main></body></html>";
 }
 static std::string response(const std::string& status, const std::string& body) {
   return "HTTP/1.1 " + status + "\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: " +
@@ -221,15 +234,21 @@ std::string App::handle_http(const std::string& request_line) {
   if (path == "/") {
     const std::string redirect = "http://" + addr + "/callback?s=" + nonce;
     const std::string login = server_ + "/auth/google/login?client=mpc&redirect=" + Http::urlencode(redirect);
-    return response("200 OK", page("<p>Sign in once and this MPC uploads your projects and their mixdowns to your "
-                                   "MusicCat catalogue by itself. Keep your phone on the same Wi-Fi as the MPC.</p>"
-                                   "<a class=btn href=\"" + html_escape(login) + "\">Sign in to MusicCat</a>"));
+    return response("200 OK",
+                    page("<h1>Connect your MPC to MusicCat</h1>"
+                         "<p>MusicCat keeps every project from this MPC with its mixdown, tempo and key in one "
+                         "catalogue you can search and play from any browser.</p>"
+                         "<a class=btn href=\"" + html_escape(login) + "\">Continue with Google</a>"
+                         "<p class=small>New to MusicCat? This creates your free account. Already a member? "
+                         "Use the Google account you signed up with.</p>"
+                         "<p class=small>Keep this phone on the same Wi-Fi as the MPC.</p>"));
   }
   if (path == "/callback") {
     const std::string code = query_param(query, "exchange_code");
     if (nonce.empty() || query_param(query, "s") != nonce || code.empty())
-      return response("400 Bad Request", page("<p>This sign-in link isn't for this MPC. Tap SIGN IN on the MPC and "
-                                              "open the address it shows.</p>"));
+      return response("400 Bad Request", page("<h1>Not for this MPC</h1><p>This sign-in link isn't for this MPC. "
+                                              "Tap Sign in with your phone on the MPC and open the address it "
+                                              "shows.</p>"));
     {
       std::lock_guard<std::mutex> lk(mu_);
       code_ = code;
@@ -238,9 +257,9 @@ std::string App::handle_http(const std::string& request_line) {
       page_until_ = now_s() + 60;                      // done: the page closes in a minute
     }
     cv_.notify_all();
-    return response("200 OK", page("<p>Signed in. The MPC is syncing your projects now; you can close this page.</p>"
-                                   "<p>Find them at <a style='color:#b9a7ff' href=\"" + html_escape(server_) +
-                                   "/catalogue\">musiccat.studio</a>.</p>"));
+    return response("200 OK", page("<h1>You're connected</h1><p>Your MPC is syncing your projects now. You can close "
+                                   "this page.</p><a class=btn href=\"" + html_escape(server_) +
+                                   "/catalogue\">Open my catalogue</a>"));
   }
   return response("404 Not Found", page("<p>Not here.</p>"));
 }
@@ -264,7 +283,7 @@ void App::work() {
     }
     if (jobs == NONE) continue;
     if (jobs & SIGN_OUT) {
-      if (!signed_in_) { set_status("Tap SIGN IN"); continue; }
+      if (!signed_in_) { set_status("Not signed in"); continue; }
       if (now_s() > sign_out_armed_until_) {         // first tap: ask for a second
         sign_out_armed_until_ = now_s() + 6;
         set_status("Tap again to sign out");
@@ -285,18 +304,20 @@ void App::work() {
       jobs |= SYNC;
     }
     if (!(jobs & SYNC)) continue;
-    if (!syncer.signed_in()) { signed_in_ = false; set_status("Tap SIGN IN"); continue; }
+    if (!syncer.signed_in()) { signed_in_ = false; set_status("Not signed in"); continue; }
     std::string why;
     if (!Http::available(&why)) { set_status(why); continue; }
-    set_status("Scanning...");
+    set_status("Looking for projects...");
     const std::vector<Project> projects = plan_projects(list_drive_files(drive_roots(), &stop_));
     if (stop_) break;
     const SyncReport rep = syncer.sync(projects, &stop_);
     if (rep.signed_out) { signed_in_ = false; set_status("Sign-in expired"); continue; }
     if (!rep.error.empty()) { set_status(rep.error); continue; }
     const int total = rep.uploaded + rep.unchanged;
-    std::string s = rep.found == 0 ? "No projects found" : "Synced " + std::to_string(total);
-    if (rep.failed + rep.rejected) s += ", " + std::to_string(rep.failed + rep.rejected) + " failed";
+    std::string s = rep.found == 0 ? "No projects found"
+                    : "Synced " + std::to_string(total) + (total == 1 ? " project" : " projects");
+    if (rep.failed + rep.rejected)   // "Synced 55, 2 failed": the word "projects" makes it too long for the screen
+      s = "Synced " + std::to_string(total) + ", " + std::to_string(rep.failed + rep.rejected) + " failed";
     set_status(s);
   }
 }

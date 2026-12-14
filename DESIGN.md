@@ -42,16 +42,25 @@ Same recipe as the browser import (`static/js/folder-import.js`), MPC only:
 
 ## Screen (one page)
 
-| # | Control | Notes |
+| # | Parameter | Notes |
 |---|---|---|
-| 0 | Status (read-only) | Parameter 0 takes the host's prepare nudge, so it does nothing. |
-| 1 | SIGN IN | Opens the phone page; status shows the address. |
-| 2 | SYNC | Scan + upload now. |
-| 3 | SIGN OUT | Two taps (the second within 6 s); deletes the token. |
+| 0 | Status (read-only) | The big line on the screen. Parameter 0 takes the host's prepare nudge, so it does nothing. |
+| 1 | Sign in with phone | Opens the phone page; status shows the address. |
+| 2 | Sync now | Scan + upload now. |
+| 3 | Sign out | Two taps (the second within 6 s); deletes the token. |
+| 4 | Mode (read-only, set by the plugin) | Not signed in / Waiting for phone / Signed in / On another track. The skin shows only that mode's buttons and help lines, and a coloured chip. |
 
 Taps within 300 ms of the previous one on the same control are the same tap (MPC can deliver one tap twice).
-Status lines stay within 23 characters: `Tap SIGN IN`, `Open 192.168.1.20:8095`, `Signed in`, `Scanning...`,
-`Syncing 3/40`, `Synced 40`, `Synced 38, 2 failed`, `Needs libcurl`, `No network`, `Sign-in expired`.
+No Q-Link drives any control: a nudged knob must never sync or sign out.
+Status lines stay within 31 characters (the host's display buffer): `Not signed in`, `Open 192.168.1.20:8095`,
+`Signing in...`, `Signed in`, `Looking for projects...`, `Syncing 3 of 40`, `Synced 40 projects`, `Synced 38, 2 failed`,
+`No projects found`, `Tap again to sign out`, `Signed out`, `Sign-in expired`, `Needs libcurl`, `No connection`,
+`Running on another track`.
+
+The screen is `skins/`, rendered by `tools/make_skin.py` in MusicCat's web look (theme.css tokens, glass card,
+`.act-btn` colours, the g-vrg icons); `ui.json` is no longer used (the build copies `skins/` and skips gen_ui).
+The phone page uses the same look and tells a newcomer that signing in creates their free account; the server
+welcomes a new member on its confirm page and sends the MPC welcome email (`client=mpc`).
 
 ## Server changes (MusicCatalogue)
 

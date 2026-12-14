@@ -24,6 +24,7 @@ sh tests/stability.sh                         # 100 load+close cycles in the hos
 `tests/live_sync.cpp` runs the real plugin core (worker, web page, libcurl) against a running MusicCat server and a
 folder of real MPC projects; the instructions are at the top of the file. See `DESIGN.md` for how it works.
 
+The MPC screen is `skins/`, made by `python3 tools/make_skin.py [--preview <dir>]` (MusicCat's web look).
 The picture in the MPC's plugin browser is `assets/browser_images/soundsmode.png` (270 x 110; the build copies
 `assets/` into `Plugin Skins/`). It is made from the MusicCat logo by `python3 tools/make_browser_image.py <logo.png>`.
 

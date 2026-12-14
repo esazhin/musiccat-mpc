@@ -172,7 +172,7 @@ SyncReport Syncer::sync(const std::vector<Project>& projects, const std::atomic<
   int n = 0;
   for (const Project* p : todo) {
     if (cancel && cancel->load()) break;
-    status_("Syncing " + std::to_string(++n) + "/" + std::to_string((int)todo.size()));
+    status_("Syncing " + std::to_string(++n) + " of " + std::to_string((int)todo.size()));
     const std::string json = payload_json(*p);
     HttpResult r = call([&](const std::string& a) { return api_.sync_project(a, json); });
     if (signed_out_) { rep.signed_out = true; break; }

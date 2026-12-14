@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 the mpc-vst-liminal-amp contributors; adapted for MusicCat Sync (JSON POST, multipart upload)
+// Copyright (c) 2026 the mpc-vst-liminal-amp contributors; adapted for MusicCat Catalog Sync (JSON POST, multipart upload)
 #include "http.h"
 #include <dlfcn.h>
 #include <cstdio>

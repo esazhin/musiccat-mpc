@@ -6,8 +6,9 @@ set -e
 cd "$(dirname "$0")/.."
 runs="${1:-100}"
 sim=external/mpc-sdk/.sdk-tools/host_sim
-lib=build/native/musiccat-sync.so
-[ -x "$sim" ] && [ -f "$lib" ] || { echo "build first: python3 external/mpc-sdk/tools/build.py ."; exit 1; }
+# the newest native build: its file name follows the plugin name, so a rename must not leave us testing an old one
+lib="$(ls -t build/native/*.so 2>/dev/null | head -n 1)"
+[ -x "$sim" ] && [ -n "$lib" ] && [ -f "$lib" ] || { echo "build first: python3 external/mpc-sdk/tools/build.py ."; exit 1; }
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 # own state + an empty drive root: never touches a real sign-in or real projects
@@ -21,5 +22,5 @@ while [ "$i" -le "$runs" ]; do
   fi
   i=$((i + 1))
 done
-echo "stability: $((runs - fails))/$runs clean load+close cycles"
+echo "stability: $((runs - fails))/$runs clean load+close cycles ($lib)"
 [ "$fails" -eq 0 ]

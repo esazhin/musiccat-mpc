@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 the mpc-vst-liminal-amp contributors; adapted for MusicCat Sync (JSON POST, multipart upload)
+// Copyright (c) 2026 the mpc-vst-liminal-amp contributors; adapted for MusicCat Catalog Sync (JSON POST, multipart upload)
 /* http.h -- HTTPS with the device's own libcurl, loaded at run time (dlopen "libcurl.so.4") and only when first used:
  * the plugin never links against it, so it loads and passes audio on a system without it; only sync says
  * "Needs libcurl". Blocking calls: use them on a worker thread, never the audio thread. `cancel` (optional) is

@@ -54,7 +54,7 @@ def main(logo_path, out_path):
     font = ImageFont.truetype(FONT, 13 * SCALE)
     ty = 22 * SCALE + wm.height + 10 * SCALE
     d = ImageDraw.Draw(img)
-    d.text((x0 + 2 * SCALE, ty), "PROJECT SYNC", font=font, fill=(0xC8, 0xC8, 0xD4, 255))
+    d.text((x0 + 2 * SCALE, ty), "CATALOG SYNC", font=font, fill=(0xC8, 0xC8, 0xD4, 255))
     d.rounded_rectangle((x0 + 2 * SCALE, ty + 20 * SCALE, x0 + 60 * SCALE, ty + 23 * SCALE),
                         radius=2 * SCALE, fill=ACCENT + (255,))
     d.rounded_rectangle((0, 0, w - 1, h - 1), radius=8 * SCALE, outline=(0x3A, 0x3A, 0x48, 255), width=2 * SCALE)
