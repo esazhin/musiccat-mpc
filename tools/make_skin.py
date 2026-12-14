@@ -227,38 +227,46 @@ def button(w, h, label, icon_name, colour, fill_alpha, border_alpha, pressed, la
     return img.resize((w + 2 * pad, h + 2 * pad), Image.LANCZOS), pad
 
 
-# ---- the mode chip (a film strip: one frame per mode) ------------------------------------------------------------
-def chip_strip():
-    fw, fh = 300, 34
+# ---- the mode strip: chip + two help lines, one frame per mode (a film strip that follows parameter 4) -----------
+# Text is baked into images, as BBrigadier does; no fixed-text Label and no per-line visibility rules.
+STRIP = (CHIP[0], CHIP[1], 720, HELP[1][1] + HELP[1][3] - CHIP[1])   # x y w h; the status line draws over its middle
+
+
+def mode_strip():
+    fw, fh = STRIP[2], STRIP[3]
     frames = []
-    for name, colour in zip(MODES, CHIP_COLOURS):
+    for mode, (name, colour) in enumerate(zip(MODES, CHIP_COLOURS)):
         img = Image.new("RGBA", (fw * S, fh * S))
         d = ImageDraw.Draw(img)
         f = font("Bold", 14)
         label = name.upper()
-        tw = text_w(d, label, f)
-        w = tw + 46 * S
-        d.rounded_rectangle((0, 0, w, fh * S - 1), radius=fh * S // 2, fill=colour + (30,), outline=colour + (110,),
+        ch = 34
+        w = text_w(d, label, f) + 46 * S
+        d.rounded_rectangle((0, 0, w, ch * S - 1), radius=ch * S // 2, fill=colour + (30,), outline=colour + (110,),
                             width=S + 1)
-        d.ellipse((14 * S, (fh * S) // 2 - 5 * S, 24 * S, (fh * S) // 2 + 5 * S), fill=colour + (255,))
+        d.ellipse((14 * S, (ch * S) // 2 - 5 * S, 24 * S, (ch * S) // 2 + 5 * S), fill=colour + (255,))
         asc, desc = f.getmetrics()
-        d.text((32 * S, (fh * S - (asc + desc)) // 2), label, font=f, fill=colour)
+        d.text((32 * S, (ch * S - (asc + desc)) // 2), label, font=f, fill=colour)
+        fh_ = font("Regular", 23)
+        for i, line in enumerate(HELP_TEXT[mode]):
+            d.text((0, (HELP[i][1] - CHIP[1] + 2) * S), line, font=fh_, fill=TEXT2)
         frames.append(img.resize((fw, fh), Image.LANCZOS))
     strip = Image.new("RGBA", (fw, fh * len(frames)))
     for i, fr in enumerate(frames):
         strip.alpha_composite(fr, (0, i * fh))
-    return strip, (fw, fh)
+    return strip
 
 
 # ---- TUI.json ------------------------------------------------------------------------------------------------------
-def bounds(rect, focus="No", show_invalid="Show", visible_in=None):
-    b = {"version": 2 if visible_in is not None else 1, "acceptsHWFocus": focus,
+# Shapes copied from skins proven on the MPC Live III (BBrigadier, gen_ui): every image, label and button sits in a
+# local component; visibility uses IndexedEnabling; the tab has qlinkBoundsData (required: without it the MPC drops
+# the whole file and the plugin shows an empty screen, which the SDK's validate.py does not catch).
+def bounds(rect, focus="No", show_invalid="Show", visible_in_mode=None):
+    b = {"version": 2 if visible_in_mode is not None else 1, "acceptsHWFocus": focus,
          "showWhenDataModelInvalid": show_invalid, "whenVisible": "Always", "boundsType": "Absolute",
          "bounds": " ".join(str(int(v)) for v in rect)}
-    if visible_in is not None:
-        lo, hi = min(visible_in), max(visible_in)
-        b["additionalInvalidatingHandles"] = ["RangedEnabling/%d/%d/%d/Parameter 4" % (lo, hi, len(MODES))]
-        assert list(visible_in) == list(range(lo, hi + 1))
+    if visible_in_mode is not None:
+        b["additionalInvalidatingHandles"] = ["IndexedEnabling/%d/%d/Parameter 4" % (visible_in_mode, len(MODES))]
     return b
 
 
@@ -272,64 +280,79 @@ def text_style(fontname, style, height, colour, just="left verticallyCentred"):
             "colour": "ff%02x%02x%02x" % colour, "justification": just, "case": "Original"}
 
 
-def tap_button_def(on, off, w, h):
-    """A focusable button bound to Data: focus ring + Button, like gen_ui's toggle, with our art."""
+def component(children):
     return {"version": 2, "actions": [],
             "backgroundData": {"version": 1, "focussed": {"version": 1, "colour": "0", "image": ""},
                                "unfocussed": {"version": 1, "colour": "0", "image": ""}},
-            "ignoreMousePresses": False, "disableCoarseDataWheel": False,
-            "componentsData": [
-                entry("focus", "Focus", {"version": 1, "backgroundColour": "0", "outlineColour": "ff7c5cfc",
-                                         "backgroundInset": 14.0, "outlineThickness": 2.0},
-                      (0, 0, w, h)) | {"bounds": {**bounds((0, 0, w, h)), "whenVisible": "WhenFocussed"}},
-                entry("button", "Button", {"version": 2, "onImage": on, "offImage": off, "buttonId": 1,
-                                           "numButtonsInGroup": 1, "handleName": "Data",
-                                           "gestureBehaviour": "Instant"}, (0, 0, w, h)),
-            ]}
+            "ignoreMousePresses": False, "disableCoarseDataWheel": False, "componentsData": children}
 
 
-def tui(buttons, chip_size):
-    defs = [{"key": key, "value": tap_button_def(on, off, w, h)} for key, (on, off, w, h) in buttons.items()]
-    comps = [
-        entry("background", "Image", {"version": 2, "imageType": "Regular", "colour": "0", "image": "bg.png"},
-              (0, 0, W, H)),
-        entry("mode chip", "Image", {"version": 2, "imageType": "FilmStrip", "colour": "0", "image": "chip.png",
-                                     "numFrames": len(MODES), "handleName": "Parameter 4"},
-              (CHIP[0], CHIP[1], chip_size[0], chip_size[1])),
-        entry("status", "Label", {"version": 1, "textStyle": text_style("Titillium Web", "SemiBold", 54, TEXT),
-                                  "type": "Value", "handleName": "Parameter 0"}, STATUS),
-    ]
-    for mode, lines in enumerate(HELP_TEXT):
-        for i, line in enumerate(lines):
-            comps.append(entry("help %d.%d" % (mode, i), "Label",
-                               {"version": 1, "textStyle": text_style("Titillium Web", "Regular", 25, TEXT2),
-                                "type": "Text", "handleName": "Invalid", "text": line},
-                               HELP[i], visible_in=[mode]))
+def tap_button_def(on, off, w, h):
+    """A focusable button bound to Data: focus ring + Button, like gen_ui's toggle, with our art."""
+    focus = entry("focus", "Focus", {"version": 1, "backgroundColour": "0", "outlineColour": "ff7c5cfc",
+                                     "backgroundInset": 14.0, "outlineThickness": 2.0}, (0, 0, w, h))
+    focus["bounds"]["whenVisible"] = "WhenFocussed"
+    return component([focus, entry("button", "Button", {"version": 2, "onImage": on, "offImage": off, "buttonId": 1,
+                                                        "numButtonsInGroup": 1, "handleName": "Data",
+                                                        "gestureBehaviour": "Instant"}, (0, 0, w, h))])
 
-    def place(name, key, param, rect, modes):
+
+def tui(buttons):
+    defs = {key: tap_button_def(on, off, w, h) for key, (on, off, w, h) in buttons.items()}
+    defs["modeStrip"] = component([entry("strip", "Image", {"version": 2, "imageType": "FilmStrip", "colour": "0",
+                                                            "image": "mode.png", "numFrames": len(MODES),
+                                                            "handleName": "Data"}, (0, 0, STRIP[2], STRIP[3]))])
+    defs["statusLine"] = component([entry("value", "Label", {"version": 1, "textStyle": text_style(
+        "Titillium Web", "SemiBold", 54, TEXT), "type": "Value", "handleName": "Data"}, (0, 0, STATUS[2], STATUS[3]))])
+
+    def param(n):
+        return [{"key": "Data", "value": "Parameter %d" % n}]
+
+    comps = [entry("mode", "modeStrip", {"version": 1, "handleName": "Data"}, STRIP, remap=param(4)),
+             entry("status", "statusLine", {"version": 1, "handleName": "Data"}, STATUS, remap=param(0))]
+
+    def place(name, key, n, rect, mode):
         x, y, w, h = rect
         _, _, iw, ih = buttons[key]
         pad = (iw - w) // 2
         comps.append(entry(name, key, {"version": 1, "handleName": "Data"}, (x - pad, y - pad, iw, ih),
-                           remap=[{"key": "Data", "value": "Parameter %d" % param}], focus="Yes",
-                           show_invalid="Hide", visible_in=modes))
+                           remap=param(n), focus="Yes", show_invalid="Hide", visible_in_mode=mode))
 
-    place("sign in", "signInButton", 1, SIGN_IN, [0, 1])
-    place("sync now", "syncButton", 2, SYNC, [2])
-    place("sign out", "signOutButton", 3, SIGN_OUT, [2])
-    return {"pageData": {
+    place("sign in", "signInButton", 1, SIGN_IN, 0)
+    place("sign in again", "signInButton", 1, SIGN_IN, 1)      # same button while waiting: shows the address again
+    place("sync now", "syncButton", 2, SYNC, 2)
+    place("sign out", "signOutButton", 3, SIGN_OUT, 2)
+    page = {"pageData": {
         "version": 1,
-        "componentDefinitions": {"version": 2, "importFiles": [], "localComponentDefinitions": defs},
+        "componentDefinitions": {"version": 2, "importFiles": [],
+                                 "localComponentDefinitions": [{"key": k, "value": v} for k, v in defs.items()]},
         "replacementStrings": [{"key": "Parameter 4", "value": MODES}],
         "info": {"version": 1, "type": "CompleteDescription"},
         "tabs": [{"version": 1, "tabName": "MUSICCAT", "fnKeyIndex": 0, "fnKeySubIndex": 0,
-                  "componentDefinition": {
-                      "version": 2, "actions": [],
-                      "backgroundData": {"version": 1, "focussed": {"version": 1, "colour": "ff0d0d0f", "image": ""},
-                                         "unfocussed": {"version": 1, "colour": "ff0d0d0f", "image": ""}},
-                      "ignoreMousePresses": False, "disableCoarseDataWheel": False,
-                      "componentsData": comps}}],
+                  "componentDefinition": component(comps) | {
+                      "backgroundData": {"version": 1,
+                                         "focussed": {"version": 1, "colour": "ff0d0d0f", "image": "bg.png"},
+                                         "unfocussed": {"version": 1, "colour": "ff0d0d0f", "image": "bg.png"}}},
+                  "qlinkBoundsData": []}],
     }}
+    check_page(page)
+    return page
+
+
+def check_page(page):
+    """The rules the SDK validator misses and the MPC enforces (or that we hold ourselves to)."""
+    pd = page["pageData"]
+    local = {d["key"] for d in pd["componentDefinitions"]["localComponentDefinitions"]}
+    for tab in pd["tabs"]:
+        assert list(tab) == ["version", "tabName", "fnKeyIndex", "fnKeySubIndex", "componentDefinition",
+                             "qlinkBoundsData"], "tab keys / order: %s" % list(tab)
+        cd = tab["componentDefinition"]
+        assert list(cd) == ["version", "actions", "backgroundData", "ignoreMousePresses", "disableCoarseDataWheel",
+                            "componentsData"], list(cd)
+        for c in cd["componentsData"]:
+            assert c["componentData"]["type"] in local, "only local components on a page: %s" % c["componentData"]
+            for h in c["bounds"].get("additionalInvalidatingHandles", []):
+                assert h.startswith("IndexedEnabling/"), h
 
 
 def qlinks():
@@ -354,7 +377,7 @@ def page_logo_header(cat):
             + body + ";\n}  // namespace mcs\n")
 
 
-def preview(out_dir, bg, buttons, chip, chip_size):
+def preview(out_dir, bg, buttons, strip):
     """Composite one PNG per mode as the MPC would draw it (live text in Open Sans for the preview)."""
     os.makedirs(out_dir, exist_ok=True)
     status = ["Not signed in", "Open 192.168.50.158:8095", "Synced 57 projects", "Running on another track"]
@@ -364,15 +387,12 @@ def preview(out_dir, bg, buttons, chip, chip_size):
         img = Image.new("RGBA", (W, 800), BG + (255,))
         img.alpha_composite(bg, (0, 110))
         d = ImageDraw.Draw(img)
-        d.text((24, 40), "Catalog Sync", font=ImageFont.truetype(os.path.join(FONT_DIR, "OpenSans-SemiBold.ttf"), 30),
+        d.text((24, 40), "MusicCat  Catalog Sync", font=ImageFont.truetype(os.path.join(FONT_DIR, "OpenSans-SemiBold.ttf"), 30),
                fill=TEXT2)   # stands in for the MPC's own header
-        img.alpha_composite(chip.crop((0, mode * chip_size[1], chip_size[0], (mode + 1) * chip_size[1])),
-                            (CHIP[0], CHIP[1] + 110))
+        img.alpha_composite(strip.crop((0, mode * STRIP[3], STRIP[2], (mode + 1) * STRIP[3])),
+                            (STRIP[0], STRIP[1] + 110))
         f = ImageFont.truetype(os.path.join(FONT_DIR, "OpenSans-SemiBold.ttf"), 50)
         d.text((STATUS[0], STATUS[1] + 110 + 2), status[mode], font=f, fill=TEXT)
-        fh = ImageFont.truetype(os.path.join(FONT_DIR, "OpenSans-Regular.ttf"), 23)
-        for i, line in enumerate(HELP_TEXT[mode]):
-            d.text((HELP[i][0], HELP[i][1] + 110 + 2), line, font=fh, fill=TEXT2)
         for key, rect in layouts[mode]:
             on, off, iw, ih = buttons[key]
             pad = (iw - rect[2]) // 2
@@ -404,18 +424,18 @@ def main():
             img.save(os.path.join(SKINS, "%s_%s.png" % (stem, "on" if pressed else "off")), optimize=True)
         buttons[key] = ("%s_on.png" % stem, "%s_off.png" % stem, img.width, img.height)
 
-    chip, chip_size = chip_strip()
-    chip.save(os.path.join(SKINS, "chip.png"), optimize=True)
+    strip = mode_strip()
+    strip.save(os.path.join(SKINS, "mode.png"), optimize=True)
 
     with open(os.path.join(SKINS, "TUI.json"), "w") as f:
-        json.dump(tui(buttons, chip_size), f, indent=1)
+        json.dump(tui(buttons), f, indent=1)
     with open(os.path.join(SKINS, "Q-Links.json"), "w") as f:
         json.dump(qlinks(), f, indent=1)
     with open(os.path.join(ROOT, "src", "page_logo.h"), "w") as f:
         f.write(page_logo_header(cat))
     print("wrote", SKINS, "and src/page_logo.h")
     if a.preview:
-        preview(a.preview, bg, buttons, chip, chip_size)
+        preview(a.preview, bg, buttons, strip)
 
 
 if __name__ == "__main__":

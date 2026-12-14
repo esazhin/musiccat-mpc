@@ -121,7 +121,7 @@ class MusicCatSync : public mpc::Plugin {
   static mpc::PluginInfo makeInfo() {
     mpc::PluginInfo info;
     info.name = "Catalog Sync";                                         // = plugin.json "name"; the MPC shows the vendor above it
-    info.vendor = "esazhin";                                               // = plugin.json "manufacturer" (as BBrigadier)
+    info.vendor = "MusicCat";                                              // = plugin.json "manufacturer": the brand on the tile; author (plugin.json) is esazhin
     info.uniqueId = MPC_FOURCC(kUid[0], kUid[1], kUid[2], kUid[3]);        // = plugin.json "uid"
     info.version = 100;                                                    // 0.1.0.0
     info.isInstrument = false;

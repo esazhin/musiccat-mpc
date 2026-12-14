@@ -244,6 +244,119 @@
        }
       ]
      }
+    },
+    {
+     "key": "modeStrip",
+     "value": {
+      "version": 2,
+      "actions": [],
+      "backgroundData": {
+       "version": 1,
+       "focussed": {
+        "version": 1,
+        "colour": "0",
+        "image": ""
+       },
+       "unfocussed": {
+        "version": 1,
+        "colour": "0",
+        "image": ""
+       }
+      },
+      "ignoreMousePresses": false,
+      "disableCoarseDataWheel": false,
+      "componentsData": [
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "strip",
+         "type": "Image",
+         "data": {
+          "version": 2,
+          "imageType": "FilmStrip",
+          "colour": "0",
+          "image": "mode.png",
+          "numFrames": 4,
+          "handleName": "Data"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": []
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Show",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "0 0 720 192"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "key": "statusLine",
+     "value": {
+      "version": 2,
+      "actions": [],
+      "backgroundData": {
+       "version": 1,
+       "focussed": {
+        "version": 1,
+        "colour": "0",
+        "image": ""
+       },
+       "unfocussed": {
+        "version": 1,
+        "colour": "0",
+        "image": ""
+       }
+      },
+      "ignoreMousePresses": false,
+      "disableCoarseDataWheel": false,
+      "componentsData": [
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "value",
+         "type": "Label",
+         "data": {
+          "version": 1,
+          "textStyle": {
+           "version": 1,
+           "font": {
+            "version": 1,
+            "name": "Titillium Web",
+            "style": "SemiBold",
+            "height": 54.0
+           },
+           "colour": "ffe8e8f0",
+           "justification": "left verticallyCentred",
+           "case": "Original"
+          },
+          "type": "Value",
+          "handleName": "Data"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": []
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Show",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "0 0 720 76"
+        }
+       }
+      ]
+     }
     }
    ]
   },
@@ -276,12 +389,12 @@
       "focussed": {
        "version": 1,
        "colour": "ff0d0d0f",
-       "image": ""
+       "image": "bg.png"
       },
       "unfocussed": {
        "version": 1,
        "colour": "ff0d0d0f",
-       "image": ""
+       "image": "bg.png"
       }
      },
      "ignoreMousePresses": false,
@@ -291,18 +404,21 @@
        "version": 2,
        "componentData": {
         "version": 1,
-        "name": "background",
-        "type": "Image",
+        "name": "mode",
+        "type": "modeStrip",
         "data": {
-         "version": 2,
-         "imageType": "Regular",
-         "colour": "0",
-         "image": "bg.png"
+         "version": 1,
+         "handleName": "Data"
         }
        },
        "handle remapping": {
         "version": 1,
-        "map": []
+        "map": [
+         {
+          "key": "Data",
+          "value": "Parameter 4"
+         }
+        ]
        },
        "bounds": {
         "version": 1,
@@ -310,35 +426,7 @@
         "showWhenDataModelInvalid": "Show",
         "whenVisible": "Always",
         "boundsType": "Absolute",
-        "bounds": "0 0 1280 628"
-       }
-      },
-      {
-       "version": 2,
-       "componentData": {
-        "version": 1,
-        "name": "mode chip",
-        "type": "Image",
-        "data": {
-         "version": 2,
-         "imageType": "FilmStrip",
-         "colour": "0",
-         "image": "chip.png",
-         "numFrames": 4,
-         "handleName": "Parameter 4"
-        }
-       },
-       "handle remapping": {
-        "version": 1,
-        "map": []
-       },
-       "bounds": {
-        "version": 1,
-        "acceptsHWFocus": "No",
-        "showWhenDataModelInvalid": "Show",
-        "whenVisible": "Always",
-        "boundsType": "Absolute",
-        "bounds": "72 176 300 34"
+        "bounds": "72 176 720 192"
        }
       },
       {
@@ -346,28 +434,20 @@
        "componentData": {
         "version": 1,
         "name": "status",
-        "type": "Label",
+        "type": "statusLine",
         "data": {
          "version": 1,
-         "textStyle": {
-          "version": 1,
-          "font": {
-           "version": 1,
-           "name": "Titillium Web",
-           "style": "SemiBold",
-           "height": 54.0
-          },
-          "colour": "ffe8e8f0",
-          "justification": "left verticallyCentred",
-          "case": "Original"
-         },
-         "type": "Value",
-         "handleName": "Parameter 0"
+         "handleName": "Data"
         }
        },
        "handle remapping": {
         "version": 1,
-        "map": []
+        "map": [
+         {
+          "key": "Data",
+          "value": "Parameter 0"
+         }
+        ]
        },
        "bounds": {
         "version": 1,
@@ -376,334 +456,6 @@
         "whenVisible": "Always",
         "boundsType": "Absolute",
         "bounds": "72 214 720 76"
-       }
-      },
-      {
-       "version": 2,
-       "componentData": {
-        "version": 1,
-        "name": "help 0.0",
-        "type": "Label",
-        "data": {
-         "version": 1,
-         "textStyle": {
-          "version": 1,
-          "font": {
-           "version": 1,
-           "name": "Titillium Web",
-           "style": "Regular",
-           "height": 25.0
-          },
-          "colour": "ff8888a8",
-          "justification": "left verticallyCentred",
-          "case": "Original"
-         },
-         "type": "Text",
-         "handleName": "Invalid",
-         "text": "New to MusicCat? Signing in creates your free account."
-        }
-       },
-       "handle remapping": {
-        "version": 1,
-        "map": []
-       },
-       "bounds": {
-        "version": 2,
-        "acceptsHWFocus": "No",
-        "showWhenDataModelInvalid": "Show",
-        "whenVisible": "Always",
-        "boundsType": "Absolute",
-        "bounds": "72 300 720 34",
-        "additionalInvalidatingHandles": [
-         "RangedEnabling/0/0/4/Parameter 4"
-        ]
-       }
-      },
-      {
-       "version": 2,
-       "componentData": {
-        "version": 1,
-        "name": "help 0.1",
-        "type": "Label",
-        "data": {
-         "version": 1,
-         "textStyle": {
-          "version": 1,
-          "font": {
-           "version": 1,
-           "name": "Titillium Web",
-           "style": "Regular",
-           "height": 25.0
-          },
-          "colour": "ff8888a8",
-          "justification": "left verticallyCentred",
-          "case": "Original"
-         },
-         "type": "Text",
-         "handleName": "Invalid",
-         "text": "Tap Sign in, then open the address on a phone or computer."
-        }
-       },
-       "handle remapping": {
-        "version": 1,
-        "map": []
-       },
-       "bounds": {
-        "version": 2,
-        "acceptsHWFocus": "No",
-        "showWhenDataModelInvalid": "Show",
-        "whenVisible": "Always",
-        "boundsType": "Absolute",
-        "bounds": "72 334 720 34",
-        "additionalInvalidatingHandles": [
-         "RangedEnabling/0/0/4/Parameter 4"
-        ]
-       }
-      },
-      {
-       "version": 2,
-       "componentData": {
-        "version": 1,
-        "name": "help 1.0",
-        "type": "Label",
-        "data": {
-         "version": 1,
-         "textStyle": {
-          "version": 1,
-          "font": {
-           "version": 1,
-           "name": "Titillium Web",
-           "style": "Regular",
-           "height": 25.0
-          },
-          "colour": "ff8888a8",
-          "justification": "left verticallyCentred",
-          "case": "Original"
-         },
-         "type": "Text",
-         "handleName": "Invalid",
-         "text": "On a phone or computer on the same Wi-Fi, open the"
-        }
-       },
-       "handle remapping": {
-        "version": 1,
-        "map": []
-       },
-       "bounds": {
-        "version": 2,
-        "acceptsHWFocus": "No",
-        "showWhenDataModelInvalid": "Show",
-        "whenVisible": "Always",
-        "boundsType": "Absolute",
-        "bounds": "72 300 720 34",
-        "additionalInvalidatingHandles": [
-         "RangedEnabling/1/1/4/Parameter 4"
-        ]
-       }
-      },
-      {
-       "version": 2,
-       "componentData": {
-        "version": 1,
-        "name": "help 1.1",
-        "type": "Label",
-        "data": {
-         "version": 1,
-         "textStyle": {
-          "version": 1,
-          "font": {
-           "version": 1,
-           "name": "Titillium Web",
-           "style": "Regular",
-           "height": 25.0
-          },
-          "colour": "ff8888a8",
-          "justification": "left verticallyCentred",
-          "case": "Original"
-         },
-         "type": "Text",
-         "handleName": "Invalid",
-         "text": "address above and sign in or sign up with Google."
-        }
-       },
-       "handle remapping": {
-        "version": 1,
-        "map": []
-       },
-       "bounds": {
-        "version": 2,
-        "acceptsHWFocus": "No",
-        "showWhenDataModelInvalid": "Show",
-        "whenVisible": "Always",
-        "boundsType": "Absolute",
-        "bounds": "72 334 720 34",
-        "additionalInvalidatingHandles": [
-         "RangedEnabling/1/1/4/Parameter 4"
-        ]
-       }
-      },
-      {
-       "version": 2,
-       "componentData": {
-        "version": 1,
-        "name": "help 2.0",
-        "type": "Label",
-        "data": {
-         "version": 1,
-         "textStyle": {
-          "version": 1,
-          "font": {
-           "version": 1,
-           "name": "Titillium Web",
-           "style": "Regular",
-           "height": 25.0
-          },
-          "colour": "ff8888a8",
-          "justification": "left verticallyCentred",
-          "case": "Original"
-         },
-         "type": "Text",
-         "handleName": "Invalid",
-         "text": "Syncs your projects and mixdowns each time it loads."
-        }
-       },
-       "handle remapping": {
-        "version": 1,
-        "map": []
-       },
-       "bounds": {
-        "version": 2,
-        "acceptsHWFocus": "No",
-        "showWhenDataModelInvalid": "Show",
-        "whenVisible": "Always",
-        "boundsType": "Absolute",
-        "bounds": "72 300 720 34",
-        "additionalInvalidatingHandles": [
-         "RangedEnabling/2/2/4/Parameter 4"
-        ]
-       }
-      },
-      {
-       "version": 2,
-       "componentData": {
-        "version": 1,
-        "name": "help 2.1",
-        "type": "Label",
-        "data": {
-         "version": 1,
-         "textStyle": {
-          "version": 1,
-          "font": {
-           "version": 1,
-           "name": "Titillium Web",
-           "style": "Regular",
-           "height": 25.0
-          },
-          "colour": "ff8888a8",
-          "justification": "left verticallyCentred",
-          "case": "Original"
-         },
-         "type": "Text",
-         "handleName": "Invalid",
-         "text": "Saved something new? Tap Sync now."
-        }
-       },
-       "handle remapping": {
-        "version": 1,
-        "map": []
-       },
-       "bounds": {
-        "version": 2,
-        "acceptsHWFocus": "No",
-        "showWhenDataModelInvalid": "Show",
-        "whenVisible": "Always",
-        "boundsType": "Absolute",
-        "bounds": "72 334 720 34",
-        "additionalInvalidatingHandles": [
-         "RangedEnabling/2/2/4/Parameter 4"
-        ]
-       }
-      },
-      {
-       "version": 2,
-       "componentData": {
-        "version": 1,
-        "name": "help 3.0",
-        "type": "Label",
-        "data": {
-         "version": 1,
-         "textStyle": {
-          "version": 1,
-          "font": {
-           "version": 1,
-           "name": "Titillium Web",
-           "style": "Regular",
-           "height": 25.0
-          },
-          "colour": "ff8888a8",
-          "justification": "left verticallyCentred",
-          "case": "Original"
-         },
-         "type": "Text",
-         "handleName": "Invalid",
-         "text": "Catalog Sync is already running on another track."
-        }
-       },
-       "handle remapping": {
-        "version": 1,
-        "map": []
-       },
-       "bounds": {
-        "version": 2,
-        "acceptsHWFocus": "No",
-        "showWhenDataModelInvalid": "Show",
-        "whenVisible": "Always",
-        "boundsType": "Absolute",
-        "bounds": "72 300 720 34",
-        "additionalInvalidatingHandles": [
-         "RangedEnabling/3/3/4/Parameter 4"
-        ]
-       }
-      },
-      {
-       "version": 2,
-       "componentData": {
-        "version": 1,
-        "name": "help 3.1",
-        "type": "Label",
-        "data": {
-         "version": 1,
-         "textStyle": {
-          "version": 1,
-          "font": {
-           "version": 1,
-           "name": "Titillium Web",
-           "style": "Regular",
-           "height": 25.0
-          },
-          "colour": "ff8888a8",
-          "justification": "left verticallyCentred",
-          "case": "Original"
-         },
-         "type": "Text",
-         "handleName": "Invalid",
-         "text": "One copy is enough: you can remove this one."
-        }
-       },
-       "handle remapping": {
-        "version": 1,
-        "map": []
-       },
-       "bounds": {
-        "version": 2,
-        "acceptsHWFocus": "No",
-        "showWhenDataModelInvalid": "Show",
-        "whenVisible": "Always",
-        "boundsType": "Absolute",
-        "bounds": "72 334 720 34",
-        "additionalInvalidatingHandles": [
-         "RangedEnabling/3/3/4/Parameter 4"
-        ]
        }
       },
       {
@@ -734,7 +486,39 @@
         "boundsType": "Absolute",
         "bounds": "22 402 456 148",
         "additionalInvalidatingHandles": [
-         "RangedEnabling/0/1/4/Parameter 4"
+         "IndexedEnabling/0/4/Parameter 4"
+        ]
+       }
+      },
+      {
+       "version": 2,
+       "componentData": {
+        "version": 1,
+        "name": "sign in again",
+        "type": "signInButton",
+        "data": {
+         "version": 1,
+         "handleName": "Data"
+        }
+       },
+       "handle remapping": {
+        "version": 1,
+        "map": [
+         {
+          "key": "Data",
+          "value": "Parameter 1"
+         }
+        ]
+       },
+       "bounds": {
+        "version": 2,
+        "acceptsHWFocus": "Yes",
+        "showWhenDataModelInvalid": "Hide",
+        "whenVisible": "Always",
+        "boundsType": "Absolute",
+        "bounds": "22 402 456 148",
+        "additionalInvalidatingHandles": [
+         "IndexedEnabling/1/4/Parameter 4"
         ]
        }
       },
@@ -766,7 +550,7 @@
         "boundsType": "Absolute",
         "bounds": "22 402 456 148",
         "additionalInvalidatingHandles": [
-         "RangedEnabling/2/2/4/Parameter 4"
+         "IndexedEnabling/2/4/Parameter 4"
         ]
        }
       },
@@ -798,12 +582,13 @@
         "boundsType": "Absolute",
         "bounds": "466 402 316 148",
         "additionalInvalidatingHandles": [
-         "RangedEnabling/2/2/4/Parameter 4"
+         "IndexedEnabling/2/4/Parameter 4"
         ]
        }
       }
      ]
-    }
+    },
+    "qlinkBoundsData": []
    }
   ]
  }
