@@ -59,8 +59,10 @@ App::App() {
 App::~App() {
   stop_ = true;
   cv_.notify_all();
-  if (server_thread_.joinable()) server_thread_.join();
+  // the worker is the only thread that starts server_thread_ (open_page), so join it first: joining the page first
+  // races a page opened during close, and a still-joinable std::thread in ~App aborts the host (seen in host_sim)
   if (worker_.joinable()) worker_.join();
+  if (server_thread_.joinable()) server_thread_.join();
 }
 
 void App::set_status(const std::string& s) {
