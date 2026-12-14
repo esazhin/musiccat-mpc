@@ -14,10 +14,15 @@ Audio passes through untouched.
 Needs MPC OS 3.10.1 or later, with **Preferences > Enhancements (Beta) > Enable Enhancements** and
 **External Plugin Support** on, and the MPC on Wi-Fi or Ethernet.
 
-1. Download `catalog-sync-<version>-mpc.zip` from the [releases](https://github.com/esazhin/musiccat-mpc/releases).
-2. Unzip it and copy the folder `MusicCat - VST - Catalog Sync` into `VST2 Plugins` on an MPC drive (the internal
-   drive is best).
-3. Restart the MPC. The plugin is in the insert effect browser under **External Plugins**.
+* **Open MPC Plugin Manager (recommended)**: install Catalog Sync from the catalog at https://open-mpc.github.io.
+  It is being added to the catalog; until it shows up there, install it by hand.
+* **By hand**: download `catalog-sync-<version>-mpc.zip` from the
+  [releases](https://github.com/esazhin/musiccat-mpc/releases), unzip it and copy the `MusicCat - VST - Catalog Sync`
+  folder into a folder named `VST2 Plugins` at the top of an MPC drive (the internal drive is best). Restart the MPC;
+  Catalog Sync is in the insert effect browser under **External Plugins**.
+
+**Updating:** install the new version the same way and restart the MPC. You stay signed in, and projects that are
+already up are not sent again.
 
 ## First sign-in
 
