@@ -43,11 +43,11 @@ class MusicCatSync : public mpc::Plugin {
  public:
   MusicCatSync() : mpc::Plugin(makeInfo()) {
     addParam(mpc::floatParam("status", "Status", 0.0f, 1.0f, 0.0f));
-    addParam(mpc::boolParam("signin", "Sign in with phone", false));
+    addParam(mpc::boolParam("signin", "Sign in", false));
     addParam(mpc::boolParam("sync", "Sync now", false));
     addParam(mpc::boolParam("signout", "Sign out", false));
     addParam(readOnly(mpc::choiceParam("mode", "Mode",
-                                       {"Not signed in", "Waiting for phone", "Signed in", "On another track"})));
+                                       {"Not signed in", "Waiting for sign-in", "Signed in", "On another track"})));
     bool expected = false;
     if (g_app_taken.compare_exchange_strong(expected, true)) app_ = std::make_unique<mcs::App>();
   }

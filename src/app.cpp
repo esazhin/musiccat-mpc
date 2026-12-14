@@ -241,14 +241,13 @@ std::string App::handle_http(const std::string& request_line) {
                          "<a class=btn href=\"" + html_escape(login) + "\">Continue with Google</a>"
                          "<p class=small>New to MusicCat? This creates your free account. Already a member? "
                          "Use the Google account you signed up with.</p>"
-                         "<p class=small>Keep this phone on the same Wi-Fi as the MPC.</p>"));
+                         "<p class=small>Keep this phone or computer on the same Wi-Fi as the MPC.</p>"));
   }
   if (path == "/callback") {
     const std::string code = query_param(query, "exchange_code");
     if (nonce.empty() || query_param(query, "s") != nonce || code.empty())
       return response("400 Bad Request", page("<h1>Not for this MPC</h1><p>This sign-in link isn't for this MPC. "
-                                              "Tap Sign in with your phone on the MPC and open the address it "
-                                              "shows.</p>"));
+                                              "Tap Sign in on the MPC and open the address it shows.</p>"));
     {
       std::lock_guard<std::mutex> lk(mu_);
       code_ = code;

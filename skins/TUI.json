@@ -50,7 +50,7 @@
          "showWhenDataModelInvalid": "Show",
          "whenVisible": "WhenFocussed",
          "boundsType": "Absolute",
-         "bounds": "0 0 576 148"
+         "bounds": "0 0 456 148"
         }
        },
        {
@@ -79,7 +79,7 @@
          "showWhenDataModelInvalid": "Show",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "0 0 576 148"
+         "bounds": "0 0 456 148"
         }
        }
       ]
@@ -252,7 +252,7 @@
     "key": "Parameter 4",
     "value": [
      "Not signed in",
-     "Waiting for phone",
+     "Waiting for sign-in",
      "Signed in",
      "On another track"
     ]
@@ -441,7 +441,7 @@
          },
          "type": "Text",
          "handleName": "Invalid",
-         "text": "Tap below, then open the address on your phone."
+         "text": "Tap Sign in, then open the address on a phone or computer."
         }
        },
        "handle remapping": {
@@ -482,7 +482,7 @@
          },
          "type": "Text",
          "handleName": "Invalid",
-         "text": "On your phone, on the same Wi-Fi, open the address"
+         "text": "On a phone or computer on the same Wi-Fi, open the"
         }
        },
        "handle remapping": {
@@ -523,7 +523,7 @@
          },
          "type": "Text",
          "handleName": "Invalid",
-         "text": "above and sign in or sign up with Google."
+         "text": "address above and sign in or sign up with Google."
         }
        },
        "handle remapping": {
@@ -732,7 +732,7 @@
         "showWhenDataModelInvalid": "Hide",
         "whenVisible": "Always",
         "boundsType": "Absolute",
-        "bounds": "22 402 576 148",
+        "bounds": "22 402 456 148",
         "additionalInvalidatingHandles": [
          "RangedEnabling/0/1/4/Parameter 4"
         ]

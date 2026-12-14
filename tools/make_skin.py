@@ -8,8 +8,8 @@ cat for the phone page). Run it after changing the layout, the words or the art:
 
 The screen follows parameter 4 (Mode, set by the plugin): each mode shows its own buttons and help lines.
 
-    0 Not signed in      Sign in with your phone
-    1 Waiting for phone  Sign in with your phone (shows the address again)
+    0 Not signed in      Sign in
+    1 Waiting for sign-in  Sign in (shows the address again)
     2 Signed in          Sync now · Sign out
     3 On another track   no buttons
 
@@ -64,16 +64,16 @@ STATUS = (72, 214, 720, 76)          # the live status line
 HELP = [(72, 300, 720, 34), (72, 334, 720, 34)]
 ROW_Y = 420
 BTN_H = 112
-SIGN_IN = (40, ROW_Y, 540, BTN_H)
+SIGN_IN = (40, ROW_Y, 420, BTN_H)
 SYNC = (40, ROW_Y, 420, BTN_H)
 SIGN_OUT = (484, ROW_Y, 280, BTN_H)
 
-MODES = ["Not signed in", "Waiting for phone", "Signed in", "On another track"]
+MODES = ["Not signed in", "Waiting for sign-in", "Signed in", "On another track"]
 HELP_TEXT = [
     ("New to MusicCat? Signing in creates your free account.",
-     "Tap below, then open the address on your phone."),
-    ("On your phone, on the same Wi-Fi, open the address",
-     "above and sign in or sign up with Google."),
+     "Tap Sign in, then open the address on a phone or computer."),
+    ("On a phone or computer on the same Wi-Fi, open the",
+     "address above and sign in or sign up with Google."),
     ("Syncs your projects and mixdowns each time it loads.",
      "Saved something new? Tap Sync now."),
     ("Catalog Sync is already running on another track.",
@@ -139,7 +139,8 @@ ICONS = {
     "refresh": '<path d="M37 24 a13 13 0 1 1 -3.8 -9.2"/><polyline points="36 10 36 16 30 16"/>',
     "unlock": '<path d="M16 22 V18 a8 8 0 0 1 14.5 -4.5"/><rect x="13" y="22" width="22" height="16" rx="2"/>'
               '<line x1="24" y1="28" x2="24" y2="32"/>',
-    # same pen and grid, drawn for the plugin
+    "user": '<circle cx="24" cy="19" r="6"/><path d="M13 37 a11 11 0 0 1 22 0"/>',
+    # same pen and grid, drawn for the plugin (unused since the button says Sign in)
     "phone": '<rect x="15" y="8" width="18" height="32" rx="3.5"/><line x1="21" y1="34" x2="27" y2="34"/>',
 }
 GRADIENT = ('<linearGradient id="g" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">'
@@ -393,7 +394,7 @@ def main():
     buttons = {}
     specs = {
         # key: (file stem, rect, label, icon, colour, fill alpha, border alpha, label colour)
-        "signInButton": ("btn_sign_in", SIGN_IN, "Sign in with your phone", "phone", COMMIT, 36, 140, None),
+        "signInButton": ("btn_sign_in", SIGN_IN, "Sign in", "user", COMMIT, 36, 140, None),
         "syncButton": ("btn_sync", SYNC, "Sync now", "refresh", ACCENT, 36, 153, WORK),
         "signOutButton": ("btn_sign_out", SIGN_OUT, "Sign out", "unlock", (0xE0, 0x55, 0x55), 20, 110, DANGER),
     }

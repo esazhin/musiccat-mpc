@@ -45,10 +45,10 @@ Same recipe as the browser import (`static/js/folder-import.js`), MPC only:
 | # | Parameter | Notes |
 |---|---|---|
 | 0 | Status (read-only) | The big line on the screen. Parameter 0 takes the host's prepare nudge, so it does nothing. |
-| 1 | Sign in with phone | Opens the phone page; status shows the address. |
+| 1 | Sign in | Opens the sign-in page (any phone or computer on the same Wi-Fi); status shows the address. |
 | 2 | Sync now | Scan + upload now. |
 | 3 | Sign out | Two taps (the second within 6 s); deletes the token. |
-| 4 | Mode (read-only, set by the plugin) | Not signed in / Waiting for phone / Signed in / On another track. The skin shows only that mode's buttons and help lines, and a coloured chip. |
+| 4 | Mode (read-only, set by the plugin) | Not signed in / Waiting for sign-in / Signed in / On another track. The skin shows only that mode's buttons and help lines, and a coloured chip. |
 
 Taps within 300 ms of the previous one on the same control are the same tap (MPC can deliver one tap twice).
 No Q-Link drives any control: a nudged knob must never sync or sign out.
