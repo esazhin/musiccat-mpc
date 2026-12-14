@@ -189,7 +189,10 @@ def background(cat, word):
     x, y, w, h = sc(CARD)
     img.alpha_composite(glow(size, (x, y + 8 * S, x + w, y + h + 8 * S), 16 * S, (0, 0, 0), 120, 18 * S))
     img.alpha_composite(rrect((w, h), 16 * S, (20, 20, 24, 184), (255, 255, 255, 22), 2 * S), (x, y))
-    d.line((x + 18 * S, y + S, x + w - 18 * S, y + S), fill=(255, 255, 255, 34), width=S)   # top edge light
+    edge = Image.new("RGBA", size)                                   # top edge light, blended (a plain line
+    ImageDraw.Draw(edge).line((x + 18 * S, y + S, x + w - 18 * S, y + S),  # would overwrite: full white once flat)
+                              fill=(255, 255, 255, 34), width=S)
+    img.alpha_composite(edge)
 
     # footer
     f = font("Regular", 17)
@@ -401,9 +404,35 @@ def preview(out_dir, bg, buttons, strip):
     print("previews in", out_dir)
 
 
+def screenshot(path, bg, buttons, strip, mode=2, status="Syncing 23 of 151"):
+    """The screen as the MPC draws it (tab area only, 1280 x 628), for the README and the release.
+
+    Live text (the status line) is drawn in Open Sans; on the MPC it is Titillium Web."""
+    img = bg.convert("RGBA")
+    img.alpha_composite(strip.crop((0, mode * STRIP[3], STRIP[2], (mode + 1) * STRIP[3])), (STRIP[0], STRIP[1]))
+    d = ImageDraw.Draw(img)
+    d.text((STATUS[0], STATUS[1] + 2), status, font=ImageFont.truetype(os.path.join(FONT_DIR, "OpenSans-SemiBold.ttf"),
+                                                                       50), fill=TEXT)
+    layouts = {0: [("signInButton", SIGN_IN)], 1: [("signInButton", SIGN_IN)],
+               2: [("syncButton", SYNC), ("signOutButton", SIGN_OUT)], 3: []}
+    for key, rect in layouts[mode]:
+        on, off, iw, ih = buttons[key]
+        pad = (iw - rect[2]) // 2
+        img.alpha_composite(Image.open(os.path.join(SKINS, off)).convert("RGBA"), (rect[0] - pad, rect[1] - pad))
+    # rounded corners, like a screen
+    mask = Image.new("L", img.size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, img.width - 1, img.height - 1), radius=18, fill=255)
+    out = Image.new("RGBA", img.size)
+    out.paste(img, (0, 0), mask)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    out.save(path, optimize=True)
+    print("wrote", path)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--preview", help="also write mode0..3.png screen previews here")
+    ap.add_argument("--no-screenshot", action="store_true", help="skip docs/catalog-sync-screen.png")
     a = ap.parse_args()
     os.makedirs(SKINS, exist_ok=True)
     cat, word = logo_parts()
@@ -436,6 +465,8 @@ def main():
     print("wrote", SKINS, "and src/page_logo.h")
     if a.preview:
         preview(a.preview, bg, buttons, strip)
+    if not a.no_screenshot:
+        screenshot(os.path.join(ROOT, "docs", "catalog-sync-screen.png"), bg, buttons, strip)
 
 
 if __name__ == "__main__":

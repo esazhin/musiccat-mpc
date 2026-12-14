@@ -1,16 +1,40 @@
-# MusicCat for MPC
+# MusicCat Catalog Sync for MPC
 
-An Akai MPC plugin (MPC Plugin SDK, MPC OS 3.10.1+) that syncs the MPC's projects and mixdowns to
-[MusicCat](https://musiccat.studio).
+![Catalog Sync on the MPC screen: signed in, syncing 23 of 151 projects](docs/catalog-sync-screen.png)
 
-Add it to a track and the screen shows an address such as `192.168.1.20:8095`. Open it on your phone
-(same Wi-Fi), sign in to MusicCat once, and the plugin uploads your `.xpj` projects and their mixdowns
-straight from the MPC. The phone is only needed for sign-in.
+An Akai MPC plugin that keeps a catalogue of your MPC projects on [MusicCat](https://musiccat.studio): every
+project with its mixdown, tempo and key, searchable and playable from any browser or phone.
 
-Status: in design. Pattern follows Liminal Amp / NAM (MIT): a small phone-page server on a worker thread,
-HTTPS through the device's own libcurl (loaded at run time), nothing on the audio thread.
+Add it as an insert effect on any track. It finds the projects on the MPC's drives and uploads each `.xpj` with its
+mixdown, straight from the MPC. It syncs every time the plugin loads; tap **Sync now** after saving something new.
+Audio passes through untouched.
 
-Server side (sign-in redirect, sync API) lives in the MusicCatalogue repo.
+## Install
+
+Needs MPC OS 3.10.1 or later, with **Preferences > Enhancements (Beta) > Enable Enhancements** and
+**External Plugin Support** on, and the MPC on Wi-Fi or Ethernet.
+
+1. Download `catalog-sync-<version>-mpc.zip` from the [releases](https://github.com/esazhin/musiccat-mpc/releases).
+2. Unzip it and copy the folder `MusicCat - VST - Catalog Sync` into `VST2 Plugins` on an MPC drive (the internal
+   drive is best).
+3. Restart the MPC. The plugin is in the insert effect browser under **External Plugins**.
+
+## First sign-in
+
+Tap **Sign in**. The screen shows an address such as `192.168.1.20:8095`: open it on any phone or computer on the
+same network and continue with Google. New to MusicCat? This creates your free account. The MPC then stays signed
+in (also across plugin updates) until you tap **Sign out** twice.
+
+## What it uploads
+
+Only each project file (`.xpj`) and its mixdown: a project preview, or an audio file named like the project. No
+samples, no other files. Installed expansion packs (the `Expansions` folder) are skipped. The sign-in and the record
+of what is already up are kept on the MPC's drive in a hidden `.musiccat-catalog-sync` folder.
+
+One copy per MPC is enough; a second copy on another track says so and does nothing.
+
+Author: esazhin. Licence: MIT (third-party code: `NOTICE.md`). Server side (sign-in, sync API) lives in the
+MusicCatalogue repository.
 
 ## Build and test (Linux)
 
@@ -23,6 +47,7 @@ sh tests/stability.sh                         # 100 load+close cycles in the hos
 
 `tests/live_sync.cpp` runs the real plugin core (worker, web page, libcurl) against a running MusicCat server and a
 folder of real MPC projects; the instructions are at the top of the file. See `DESIGN.md` for how it works.
+`python3 tools/make_skin.py` also renders the README image (`docs/catalog-sync-screen.png`).
 
 The MPC screen is `skins/`, made by `python3 tools/make_skin.py [--preview <dir>]` (MusicCat's web look).
 The picture in the MPC's plugin browser is `assets/browser_images/soundsmode.png` (270 x 110; the build copies
@@ -38,4 +63,3 @@ python3 external/mpc-sdk/tools/mpc_remote.py <mpc-ip> update dist/catalog-sync-<
 
 Release rule: never package a build that has not passed both `tests/run.sh` and `tests/stability.sh`.
 
-Licence: MIT. Third-party code: `NOTICE.md`.
