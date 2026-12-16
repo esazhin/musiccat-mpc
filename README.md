@@ -15,8 +15,7 @@ Needs MPC OS 3.10.1 or later, with **Preferences > Enhancements (Beta) > Enable 
 **External Plugin Support** on, and the MPC on Wi-Fi or Ethernet.
 
 * **Open MPC Plugin Manager (recommended)**: install Catalog Sync from the catalog at https://open-mpc.github.io.
-  It is being added to the catalog; until it shows up there, install it by hand.
-* **By hand**: download `catalog-sync-<version>-mpc.zip` from the
+* **By hand**: download `Catalog-Sync-<version>-mpc-sdk.zip` from the
   [releases](https://github.com/esazhin/musiccat-mpc/releases), unzip it and copy the `MusicCat - VST - Catalog Sync`
   folder into a folder named `VST2 Plugins` at the top of an MPC drive (the internal drive is best). Restart the MPC;
   Catalog Sync is in the insert effect browser under **External Plugins**.
@@ -67,4 +66,19 @@ python3 external/mpc-sdk/tools/mpc_remote.py <mpc-ip> update dist/catalog-sync-<
 ```
 
 Release rule: never package a build that has not passed both `tests/run.sh` and `tests/stability.sh`.
+
+A GitHub release carries three zips, made with the Open MPC tools (a current checkout of
+[mpc-vst-plugins](https://github.com/open-mpc/mpc-vst-plugins), here `$OMPC`):
+
+```sh
+python3 $OMPC/tools/sdk_release.py "build/MusicCat - VST - Catalog Sync" --version <version> \
+  --id musiccat-catalog-sync --repo esazhin/musiccat-mpc --license MIT -o dist \
+  -- --requires "A network connection and a free MusicCat account (musiccat.studio)"
+cd dist
+python3 $OMPC/tools/sdk_zip.py Catalog-Sync-<version>-mpc-sdk.zip \
+  Catalog-Sync-<version>-mpc-armv7.zip Catalog-Sync-<version>-mpc-aarch64.zip
+```
+
+The `-mpc-sdk.zip` name matters: without exactly one asset ending in it, the catalog greys out "OS 3.10.1+" on the
+card and offers no download for it. `tested.json` does not affect that; it only gives the Verified badge.
 
